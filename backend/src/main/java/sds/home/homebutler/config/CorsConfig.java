@@ -10,7 +10,12 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:1420", "tauri://localhost")
+                // localhost:1420 : serveur Vite de "tauri dev". En version packagée, l'origine de la
+                // webview dépend de l'OS : tauri://localhost (macOS/Linux), http(s)://tauri.localhost
+                // (Windows, WebView2) — sans cette dernière, le .exe ne passait jamais l'écran
+                // "Démarrage du backend…" (toutes les requêtes refusées en CORS).
+                .allowedOrigins("http://localhost:1420", "tauri://localhost",
+                        "http://tauri.localhost", "https://tauri.localhost")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*");
     }

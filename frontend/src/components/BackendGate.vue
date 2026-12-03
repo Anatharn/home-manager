@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 import apiClient from "../api/client";
 
 // Tant que le backend Spring (lancé en process enfant par Tauri) n'a pas fini
@@ -10,6 +11,8 @@ import apiClient from "../api/client";
 // si la base configurée est injoignable — voir bootstrap-mode: lazy côté backend.
 const PING_INTERVAL_MS = 600;
 const MAX_ATTEMPTS = 50; // ~30s avant d'abandonner et de proposer un réessai manuel
+
+const router = useRouter();
 
 const ready = ref(false);
 const gaveUp = ref(false);
@@ -22,7 +25,12 @@ async function pingUntilReady() {
   while (attempt.value < MAX_ATTEMPTS) {
     attempt.value += 1;
     try {
-      await apiClient.get("/version", { timeout: 1500 });
+      const response = await apiClient.get("/version", { timeout: 1500 });
+      // Premier lancement sans base configurée : le backend tourne en "mode configuration"
+      // (voir HomeButlerApplication), seule la vue Configuration fonctionne.
+      if (response.data.modeConfiguration) {
+        await router.replace({ name: "configuration" });
+      }
       ready.value = true;
       return;
     } catch {

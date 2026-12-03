@@ -1,8 +1,9 @@
 # Profil de production (packagé Tauri, voir spring_launcher.rs) : aucune base par défaut.
 # La seule source de la datasource est le fichier config/datasource.properties, écrit par la
 # vue Configuration > Base de données (voir DatabaseConfigService) — s'il est absent, le
-# démarrage échoue volontairement (pas de repli silencieux sur H2) : l'utilisateur doit
-# configurer sa base avant de pouvoir utiliser l'application.
+# backend démarre en "mode configuration", sans datasource ni JPA (pas de repli silencieux sur
+# H2, voir HomeButlerApplication) : seule la vue Configuration est utilisable jusqu'au
+# redémarrage de l'application.
 spring:
   # Surcharge de la datasource, écrite par la vue Configuration > Base de données (voir
   # DatabaseConfigController / DatabaseConfigService). Importé UNIQUEMENT ici (pas dans

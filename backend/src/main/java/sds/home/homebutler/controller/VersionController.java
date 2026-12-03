@@ -9,15 +9,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/version")
 public class VersionController {
 
-    public record VersionResponse(String version) {
+    /**
+     * @param modeConfiguration vrai quand le backend tourne sans base configurée (premier
+     *                          lancement en profil "prod", voir HomeButlerApplication) : seule la
+     *                          vue Configuration est alors utilisable.
+     */
+    public record VersionResponse(String version, boolean modeConfiguration) {
     }
 
     @Value("${app.version}")
     private String version;
 
+    @Value("${app.mode-configuration:false}")
+    private boolean modeConfiguration;
+
     @GetMapping
     public VersionResponse getVersion() {
-        return new VersionResponse(version);
+        return new VersionResponse(version, modeConfiguration);
     }
 
 }
