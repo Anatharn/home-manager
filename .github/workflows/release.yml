@@ -1,7 +1,7 @@
 # Construit l'installateur Windows de Home Butler et le joint à une release GitHub (en brouillon,
 # à relire puis publier depuis l'onglet Releases) à chaque tag de version poussé :
 #
-#   git tag v1.0.0 && git push origin v1.0.0
+#   git tag v1.1.0 && git push origin v1.1.0
 #
 # Même enchaînement que scripts/build-all.sh : jar Spring -> ressources Tauri -> build Tauri.
 name: Release

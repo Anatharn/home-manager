@@ -1,6 +1,6 @@
 [package]
 name = "home-butler"
-version = "1.0.0"
+version = "1.1.0"
 description = "Gestion de comptes bancaires personnels"
 edition = "2021"
 
