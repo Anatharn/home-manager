@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import { useTransactionsStore } from "../stores/transactions";
 import { useCategoriesStore } from "../stores/categories";
 import { useComptesStore } from "../stores/comptes";
@@ -45,8 +45,55 @@ const linkingTransactionId = ref(null);
 const linkTransactionBuffer = reactive({ chequeId: "" });
 const linkTransactionError = ref(null);
 
+// Filtres des entêtes du tableau, appliqués côté serveur (avant la pagination) pour porter sur
+// tout l'historique. categorie vaut "" (toutes), "aucune" (sans catégorie) ou un id.
+const FILTRES_VIDES = {
+  dateDebut: "",
+  dateFin: "",
+  compteId: "",
+  libelle: "",
+  categorie: "",
+  commentaire: "",
+  montantMin: "",
+  montantMax: "",
+};
+const filtres = reactive({ ...FILTRES_VIDES });
+
+const filtresActifs = computed(() => Object.values(filtres).some((v) => String(v).trim() !== ""));
+
+function filtresPourApi() {
+  const { categorie, compteId, ...autres } = filtres;
+  return {
+    ...autres,
+    compteId: isGlobal.value ? compteId : "",
+    categorieId: categorie && categorie !== "aucune" ? categorie : "",
+    sansCategorie: categorie === "aucune" ? true : "",
+  };
+}
+
+// Tout changement de filtre ramène à la première page. Les champs texte attendent une courte
+// pause dans la saisie pour ne pas lancer une requête à chaque touche.
+let filtreTimer = null;
+function appliquerFiltres({ differe = false } = {}) {
+  clearTimeout(filtreTimer);
+  const lancer = () => store.fetchPage({ compteId: props.compteId, page: 0, filtres: filtresPourApi() });
+  if (differe) {
+    filtreTimer = setTimeout(lancer, 350);
+  } else {
+    lancer();
+  }
+}
+
+function reinitialiserFiltres() {
+  Object.assign(filtres, FILTRES_VIDES);
+  appliquerFiltres();
+}
+
+onUnmounted(() => clearTimeout(filtreTimer));
+
 onMounted(() => {
-  store.fetchPage({ compteId: props.compteId });
+  // Le store est partagé entre la vue globale et celles des comptes : on repart sans filtre.
+  store.fetchPage({ compteId: props.compteId, filtres: filtresPourApi() });
   if (isGlobal.value) {
     comptesStore.fetchComptes();
   }
@@ -215,9 +262,10 @@ function formatDate(iso) {
   <ImportTransactionsCsv v-if="isGlobal" @imported="store.fetchPage({ compteId: props.compteId, page: 0 })" />
 
   <p v-if="store.error" class="alert">{{ store.error }}</p>
-  <p v-else-if="store.loading" class="muted">Chargement…</p>
 
-  <table v-else class="transactions-table">
+  <!-- Le tableau reste affiché pendant le chargement : sinon les champs de filtre des entêtes
+       seraient détruits (et perdraient le focus) à chaque requête. -->
+  <table v-else class="transactions-table" :class="{ 'transactions-table--loading': store.loading }">
     <thead>
       <tr>
         <th>Date</th>
@@ -227,6 +275,44 @@ function formatDate(iso) {
         <th>Commentaire</th>
         <th class="text-right">Montant</th>
         <th></th>
+      </tr>
+      <tr class="filtres-row">
+        <th>
+          <div class="filtre-plage">
+            <input v-model="filtres.dateDebut" type="date" class="filtre-input" title="Du" aria-label="Date de début" @change="appliquerFiltres()" />
+            <input v-model="filtres.dateFin" type="date" class="filtre-input" title="Au" aria-label="Date de fin" @change="appliquerFiltres()" />
+          </div>
+        </th>
+        <th v-if="isGlobal">
+          <select v-model="filtres.compteId" class="filtre-input" aria-label="Filtrer par compte" @change="appliquerFiltres()">
+            <option value="">Tous</option>
+            <option v-for="c in comptesStore.comptes" :key="c.id" :value="c.id">
+              {{ c.libelle }}{{ c.banque ? " (" + c.banque.nom + ")" : "" }}
+            </option>
+          </select>
+        </th>
+        <th>
+          <input v-model="filtres.libelle" type="search" placeholder="Rechercher…" class="filtre-input" aria-label="Filtrer par libellé" @input="appliquerFiltres({ differe: true })" />
+        </th>
+        <th>
+          <select v-model="filtres.categorie" class="filtre-input" aria-label="Filtrer par catégorie" @change="appliquerFiltres()">
+            <option value="">Toutes</option>
+            <option value="aucune">Sans catégorie</option>
+            <option v-for="c in categoriesStore.categories" :key="c.id" :value="c.id">{{ c.libelle }}</option>
+          </select>
+        </th>
+        <th>
+          <input v-model="filtres.commentaire" type="search" placeholder="Rechercher…" class="filtre-input" aria-label="Filtrer par commentaire" @input="appliquerFiltres({ differe: true })" />
+        </th>
+        <th>
+          <div class="filtre-plage">
+            <input v-model="filtres.montantMin" type="number" step="0.01" placeholder="Min" class="filtre-input filtre-input--amount" aria-label="Montant minimum" @input="appliquerFiltres({ differe: true })" />
+            <input v-model="filtres.montantMax" type="number" step="0.01" placeholder="Max" class="filtre-input filtre-input--amount" aria-label="Montant maximum" @input="appliquerFiltres({ differe: true })" />
+          </div>
+        </th>
+        <th class="text-right">
+          <button v-if="filtresActifs" type="button" class="link-button" @click="reinitialiserFiltres">Effacer</button>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -308,8 +394,13 @@ function formatDate(iso) {
           </td>
         </template>
       </tr>
-      <tr v-if="!store.transactions.length">
-        <td :colspan="isGlobal ? 7 : 6" class="muted">Aucune transaction.</td>
+      <tr v-if="store.loading && !store.transactions.length">
+        <td :colspan="isGlobal ? 7 : 6" class="muted">Chargement…</td>
+      </tr>
+      <tr v-else-if="!store.transactions.length">
+        <td :colspan="isGlobal ? 7 : 6" class="muted">
+          {{ filtresActifs ? "Aucune transaction ne correspond aux filtres." : "Aucune transaction." }}
+        </td>
       </tr>
     </tbody>
   </table>
@@ -398,6 +489,45 @@ function formatDate(iso) {
   font-weight: 500;
   padding: 8px 10px;
   border-bottom: 1px solid var(--color-line);
+}
+
+.transactions-table thead tr:first-child th {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.transactions-table--loading tbody {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.filtres-row th {
+  padding-top: 6px;
+  padding-bottom: 8px;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.filtre-plage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filtre-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-raised);
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+.filtre-input--amount {
+  text-align: right;
 }
 
 .transactions-table td {

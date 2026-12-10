@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import sds.home.homebutler.model.Transaction;
+import sds.home.homebutler.repository.TransactionFiltre;
 import sds.home.homebutler.repository.TransactionRepository;
 
 import java.util.Optional;
@@ -17,12 +18,8 @@ public class TransactionService {
         this.transactionRepository = transactionRepository;
     }
 
-    public Page<Transaction> findAll(Pageable pageable) {
-        return transactionRepository.findAll(pageable);
-    }
-
-    public Page<Transaction> findByCompteId(Long compteId, Pageable pageable) {
-        return transactionRepository.findByCompteId(compteId, pageable);
+    public Page<Transaction> findAll(TransactionFiltre filtre, Pageable pageable) {
+        return transactionRepository.findAll(filtre.toSpecification(), pageable);
     }
 
     public Optional<Transaction> findById(Long id) {
