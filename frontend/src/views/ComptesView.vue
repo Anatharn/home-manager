@@ -48,6 +48,10 @@ function supprimerCompte(compte) {
   store.deleteCompte(compte.id);
 }
 
+function renommerCompte(compte, libelle) {
+  store.updateCompte(compte.id, { ...compte, libelle });
+}
+
 function changerBanque(compte, banqueId) {
   store.updateCompte(compte.id, {
     ...compte,
@@ -82,6 +86,7 @@ function changerType(compte, typeCompteId) {
       @delete="supprimerCompte"
       @change-banque="changerBanque"
       @change-type="changerType"
+      @rename="renommerCompte"
     />
 
     <p v-if="!store.comptes.length" class="muted">

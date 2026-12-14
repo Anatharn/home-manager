@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { nextTick, ref } from "vue";
+
+const props = defineProps({
   compte: {
     type: Object,
     required: true,
@@ -14,7 +16,33 @@ defineProps({
   },
 });
 
-defineEmits(["open", "delete", "change-banque", "change-type"]);
+const emit = defineEmits(["open", "delete", "change-banque", "change-type", "rename"]);
+
+const enEdition = ref(false);
+const libelleSaisi = ref("");
+const champLibelle = ref(null);
+
+async function commencerEdition() {
+  libelleSaisi.value = props.compte.libelle;
+  enEdition.value = true;
+  await nextTick();
+  champLibelle.value?.focus();
+  champLibelle.value?.select();
+}
+
+function annulerEdition() {
+  enEdition.value = false;
+}
+
+function enregistrerEdition() {
+  // Garde : la perte de focus (blur) qui suit Entrée ou Échap ne doit rien refaire.
+  if (!enEdition.value) return;
+  enEdition.value = false;
+  const libelle = libelleSaisi.value.trim();
+  if (libelle && libelle !== props.compte.libelle) {
+    emit("rename", props.compte, libelle);
+  }
+}
 </script>
 
 <template>
@@ -31,11 +59,27 @@ defineEmits(["open", "delete", "change-banque", "change-type"]);
           {{ banque.nom }}
         </option>
       </select>
-      <button class="compte-card__delete" title="Supprimer" @click.stop="$emit('delete', compte)">
-        &times;
-      </button>
+      <div class="compte-card__actions">
+        <button class="compte-card__edit" title="Modifier le libellé" @click.stop="commencerEdition">
+          &#9998;
+        </button>
+        <button class="compte-card__delete" title="Supprimer" @click.stop="$emit('delete', compte)">
+          &times;
+        </button>
+      </div>
     </div>
-    <h3 class="compte-card__libelle">
+    <input
+      v-if="enEdition"
+      ref="champLibelle"
+      v-model="libelleSaisi"
+      type="text"
+      class="compte-card__libelle-input"
+      @click.stop
+      @keydown.enter.prevent="enregistrerEdition"
+      @keydown.esc.prevent="annulerEdition"
+      @blur="enregistrerEdition"
+    />
+    <h3 v-else class="compte-card__libelle">
       {{ compte.libelle }}
       <span v-if="compte.code" class="compte-card__code">{{ compte.code }}</span>
     </h3>
@@ -86,6 +130,24 @@ defineEmits(["open", "delete", "change-banque", "change-type"]);
   max-width: 65%;
 }
 
+.compte-card__actions {
+  display: flex;
+  align-items: center;
+}
+
+.compte-card__edit {
+  background: none;
+  border: none;
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+.compte-card__edit:hover {
+  color: var(--color-accent);
+}
+
 .compte-card__delete {
   background: none;
   border: none;
@@ -103,6 +165,18 @@ defineEmits(["open", "delete", "change-banque", "change-type"]);
   font-family: var(--font-display);
   font-size: 19px;
   margin: 8px 0 6px;
+}
+
+.compte-card__libelle-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 6px 0 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-raised);
 }
 
 .compte-card__code {
