@@ -27,6 +27,7 @@ onMounted(async () => {
           <RouterLink to="/soldes" class="sidebar__link">Soldes</RouterLink>
           <RouterLink to="/transactions" class="sidebar__link">Transactions</RouterLink>
           <RouterLink to="/cheques" class="sidebar__link">Chèques</RouterLink>
+          <RouterLink to="/graphiques" class="sidebar__link">Graphiques</RouterLink>
         </div>
 
         <div class="sidebar__group">
