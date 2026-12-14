@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Source de l'icône de l'application : régénérer les icônes avec
+       npm run tauri icon app-icon.svg -->
+  <defs>
+    <clipPath id="cadre">
+      <rect width="1024" height="1024" rx="220"/>
+    </clipPath>
+    <linearGradient id="argent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F6F8"/>
+      <stop offset="1" stop-color="#A9B2BA"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.42" r="0.5">
+      <stop offset="0" stop-color="#4A9670"/>
+      <stop offset="1" stop-color="#2F6F4E"/>
+    </radialGradient>
+  </defs>
+
+  <g clip-path="url(#cadre)">
+    <!-- Fond -->
+    <rect width="1024" height="1024" fill="url(#halo)"/>
+
+    <!-- ===== Majordome de 3/4, tourné vers la droite ===== -->
+
+    <!-- Basque de la queue-de-pie, à l'arrière -->
+    <path d="M 262 740 L 180 1024 L 320 1024 Z" fill="#141312"/>
+    <!-- Buste -->
+    <path d="M 250 1024 L 262 640 Q 280 540 390 500 L 470 520 L 560 500 Q 628 522 642 612 L 662 1024 Z" fill="#1E1D1B"/>
+    <!-- Plastron blanc -->
+    <path d="M 405 500 L 552 500 L 500 720 Z" fill="#F6F4EF"/>
+    <!-- Revers : le côté proche plus large que le côté lointain -->
+    <path d="M 390 502 L 500 720 L 440 720 L 360 560 Z" fill="#2E2C29"/>
+    <path d="M 560 502 L 500 720 L 528 720 L 590 560 Z" fill="#2E2C29"/>
+    <!-- Boutons -->
+    <circle cx="470" cy="790" r="9" fill="#3A3833"/>
+    <circle cx="474" cy="860" r="9" fill="#3A3833"/>
+
+    <!-- Bras gauche replié dans le dos : seul le haut du bras est visible -->
+    <path d="M 268 590 Q 232 690 222 784 Q 244 816 286 804 L 312 700 Q 316 640 304 596 Z" fill="#2A2826"/>
+
+    <!-- Cou -->
+    <path d="M 410 400 L 512 400 L 506 506 L 418 506 Z" fill="#E3AE84"/>
+    <!-- Col -->
+    <path d="M 396 492 L 470 522 L 424 452 Z" fill="#FFFFFF"/>
+    <path d="M 540 490 L 470 522 L 506 452 Z" fill="#FFFFFF"/>
+    <!-- Nœud papillon en perspective -->
+    <path d="M 470 516 L 410 490 L 410 544 Z" fill="#1E1D1B"/>
+    <path d="M 470 516 L 518 494 L 518 538 Z" fill="#1E1D1B"/>
+    <ellipse cx="470" cy="516" rx="13" ry="15" fill="#1E1D1B"/>
+
+    <!-- Tête -->
+    <ellipse cx="450" cy="300" rx="108" ry="122" fill="#F2C9A0"/>
+    <!-- Oreille -->
+    <ellipse cx="360" cy="314" rx="22" ry="32" fill="#E8B88E"/>
+    <path d="M 362 298 Q 350 314 362 332" stroke="#D69F75" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Cheveux blancs coiffés vers l'arrière -->
+    <path d="M 344 314 Q 330 190 450 170 Q 555 162 566 256 Q 540 210 490 206 Q 420 206 398 250 Q 386 275 388 296 Q 370 282 344 314 Z" fill="#F4F3EE"/>
+    <path d="M 346 306 Q 338 246 368 212" stroke="#D3D2CB" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M 410 192 Q 466 180 524 194" stroke="#D3D2CB" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <!-- Barbe blanche -->
+    <path d="M 376 334 Q 372 430 448 466 Q 508 484 550 440 Q 572 404 564 334 Q 548 380 514 386 Q 476 390 450 376 Q 418 364 402 332 Z" fill="#F4F3EE"/>
+    <path d="M 428 428 Q 448 450 476 456" stroke="#D3D2CB" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M 510 446 Q 530 436 544 418" stroke="#D3D2CB" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Sourcils blancs broussailleux -->
+    <path d="M 424 266 Q 446 252 472 262" stroke="#E6E5DF" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M 506 260 Q 526 252 544 264" stroke="#E6E5DF" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <!-- Yeux mi-clos -->
+    <path d="M 430 298 Q 450 310 470 298" stroke="#1E1D1B" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M 512 296 Q 526 306 540 296" stroke="#1E1D1B" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <!-- Nez pointant vers la droite -->
+    <path d="M 492 298 Q 536 332 536 354 Q 530 366 506 362 Z" fill="#E3AE84"/>
+    <!-- Moustache blanche -->
+    <path d="M 500 368 Q 466 356 434 374 Q 430 386 440 388 Q 476 392 504 382 Q 534 392 558 380 Q 564 370 556 364 Q 530 356 500 368 Z" fill="#FFFFFF" stroke="#D3D2CB" stroke-width="4"/>
+
+    <!-- Bras droit tendu vers l'avant, plat porté sur la main -->
+    <path d="M 560 504 Q 632 524 650 610 L 676 716 Q 682 752 650 760 Q 618 762 608 730 L 584 640 Z" fill="#1E1D1B"/>
+    <path d="M 616 716 L 704 700 L 712 736 L 650 762 Z" fill="#1E1D1B"/>
+    <!-- Manchette -->
+    <path d="M 700 700 L 722 698 L 726 734 L 708 738 Z" fill="#FFFFFF"/>
+
+    <!-- Plat d'argent en perspective -->
+    <ellipse cx="740" cy="662" rx="226" ry="54" fill="#6F7880"/>
+    <ellipse cx="740" cy="648" rx="232" ry="58" fill="url(#argent)" stroke="#7D868E" stroke-width="10"/>
+    <ellipse cx="740" cy="648" rx="172" ry="38" fill="none" stroke="#C4CBD1" stroke-width="6"/>
+
+    <!-- Gant blanc, paume vers le haut sous le plat -->
+    <ellipse cx="760" cy="718" rx="50" ry="18" fill="#FFFFFF" stroke="#D5D2CA" stroke-width="5"/>
+
+    <!-- Tirelire cochon posée sur le plat -->
+    <g transform="translate(740 590) scale(0.72) translate(-510 -760)">
+      <!-- Pattes -->
+      <rect x="400" y="770" width="44" height="72" rx="14" fill="#D9809A"/>
+      <rect x="566" y="770" width="44" height="72" rx="14" fill="#D9809A"/>
+      <rect x="436" y="780" width="44" height="66" rx="14" fill="#E895AC"/>
+      <rect x="600" y="780" width="44" height="66" rx="14" fill="#E895AC"/>
+      <!-- Queue en tire-bouchon -->
+      <path d="M 352 720 Q 318 712 322 684 Q 328 660 350 670 Q 366 682 344 694" stroke="#E895AC" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <!-- Corps -->
+      <ellipse cx="510" cy="725" rx="165" ry="105" fill="#F4A7B9"/>
+      <!-- Reflet -->
+      <ellipse cx="460" cy="672" rx="70" ry="26" fill="#F9CAD5"/>
+      <!-- Oreille -->
+      <path d="M 588 640 L 612 588 L 642 652 Z" fill="#E895AC"/>
+      <!-- Groin -->
+      <ellipse cx="672" cy="735" rx="32" ry="40" fill="#E895AC"/>
+      <ellipse cx="664" cy="722" rx="6" ry="9" fill="#B05570"/>
+      <ellipse cx="682" cy="748" rx="6" ry="9" fill="#B05570"/>
+      <!-- Œil -->
+      <circle cx="616" cy="698" r="10" fill="#1E1D1B"/>
+      <!-- Fente à pièces -->
+      <rect x="470" y="622" width="72" height="14" rx="7" fill="#B05570"/>
+      <!-- Pièce d'or -->
+      <ellipse cx="506" cy="586" rx="34" ry="34" fill="#E9B949" stroke="#B8862B" stroke-width="8"/>
+      <ellipse cx="506" cy="586" rx="17" ry="17" fill="none" stroke="#B8862B" stroke-width="6"/>
+    </g>
+  </g>
+</svg>
