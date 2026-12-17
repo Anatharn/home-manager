@@ -426,6 +426,13 @@ function formatDate(iso) {
     </template>
 
     <span class="muted">({{ store.totalElements }} transaction{{ store.totalElements > 1 ? "s" : "" }} au total)</span>
+
+    <span class="pagination__montant">
+      {{ filtresActifs ? "Total filtré" : "Total" }} :
+      <strong class="amount" :class="store.montantTotal < 0 ? 'amount--negative' : 'amount--positive'">
+        {{ formatMontant(store.montantTotal) }}
+      </strong>
+    </span>
   </div>
 
   <form class="new-transaction" @submit.prevent="ajouterTransaction">
@@ -661,6 +668,16 @@ function formatDate(iso) {
   background: var(--color-paper-raised);
   font-family: var(--font-body);
   font-size: 13px;
+}
+
+.pagination__montant {
+  margin-left: auto;
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+
+.pagination__montant strong {
+  margin-left: 4px;
 }
 
 .pagination .link-button:disabled {

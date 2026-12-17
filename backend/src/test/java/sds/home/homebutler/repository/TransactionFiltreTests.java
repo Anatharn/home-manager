@@ -84,6 +84,19 @@ class TransactionFiltreTests {
                 .containsExactlyInAnyOrder("Virement épargne", "SUPERMARCHE bio");
     }
 
+    @Test
+    void sommeDesMontantsFiltres() {
+        assertThat(transactionRepository.sumMontant(
+                filtre(courant.getId(), null, null, null, null, null, null, null, null).toSpecification()))
+                .isEqualByComparingTo("1945.50");
+        assertThat(transactionRepository.sumMontant(
+                filtre(null, null, null, null, courses.getId(), null, null, null, null).toSpecification()))
+                .isEqualByComparingTo("-54.50");
+        assertThat(transactionRepository.sumMontant(
+                filtre(null, null, null, "introuvable", null, null, null, null, null).toSpecification()))
+                .isEqualByComparingTo("0");
+    }
+
     private static TransactionFiltre filtre(Long compteId, LocalDate debut, LocalDate fin, String libelle,
                                             Long categorieId, Boolean sansCategorie, String commentaire,
                                             BigDecimal min, BigDecimal max) {

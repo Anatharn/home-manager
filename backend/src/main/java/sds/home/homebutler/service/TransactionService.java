@@ -7,6 +7,7 @@ import sds.home.homebutler.model.Transaction;
 import sds.home.homebutler.repository.TransactionFiltre;
 import sds.home.homebutler.repository.TransactionRepository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Service
@@ -20,6 +21,10 @@ public class TransactionService {
 
     public Page<Transaction> findAll(TransactionFiltre filtre, Pageable pageable) {
         return transactionRepository.findAll(filtre.toSpecification(), pageable);
+    }
+
+    public BigDecimal sumMontant(TransactionFiltre filtre) {
+        return transactionRepository.sumMontant(filtre.toSpecification());
     }
 
     public Optional<Transaction> findById(Long id) {

@@ -8,7 +8,8 @@ import sds.home.homebutler.model.Transaction;
 import java.math.BigDecimal;
 import java.util.List;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Long>, JpaSpecificationExecutor<Transaction> {
+public interface TransactionRepository extends JpaRepository<Transaction, Long>, JpaSpecificationExecutor<Transaction>,
+        TransactionRepositoryCustom {
 
     @Query("SELECT t.compte.id, SUM(t.montant) FROM Transaction t GROUP BY t.compte.id")
     List<Object[]> sumMontantParCompte();

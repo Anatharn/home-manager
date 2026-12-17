@@ -11,6 +11,7 @@ export const useTransactionsStore = defineStore("transactions", {
     size: 10,
     totalPages: 0,
     totalElements: 0,
+    montantTotal: 0, // somme des montants de toutes les transactions filtrées (toutes pages)
     compteId: null,
     filtres: {}, // filtres des entêtes du tableau (voir fetchPage)
     loading: false,
@@ -33,21 +34,28 @@ export const useTransactionsStore = defineStore("transactions", {
       this.size = size;
       this.filtres = { ...filtres };
       try {
-        const params = new URLSearchParams();
+        const paramsFiltres = new URLSearchParams();
+        Object.entries(filtres).forEach(([cle, valeur]) => {
+          if (valeur !== null && valeur !== undefined && String(valeur).trim() !== "") {
+            paramsFiltres.set(cle, String(valeur).trim());
+          }
+        });
+        if (compteId) paramsFiltres.set("compteId", compteId);
+
+        const params = new URLSearchParams(paramsFiltres);
         params.set("page", page);
         params.set("size", size);
         TRI_DEFAUT.forEach((tri) => params.append("sort", tri));
-        Object.entries(filtres).forEach(([cle, valeur]) => {
-          if (valeur !== null && valeur !== undefined && String(valeur).trim() !== "") {
-            params.set(cle, String(valeur).trim());
-          }
-        });
-        if (compteId) params.set("compteId", compteId);
 
-        const response = await apiClient.get("/transactions", { params });
+        // Le total porte sur toutes les transactions filtrées, pas seulement la page courante.
+        const [response, reponseTotal] = await Promise.all([
+          apiClient.get("/transactions", { params }),
+          apiClient.get("/transactions/total", { params: paramsFiltres }),
+        ]);
         this.transactions = response.data.content;
         this.totalPages = response.data.page.totalPages;
         this.totalElements = response.data.page.totalElements;
+        this.montantTotal = Number(reponseTotal.data.total);
       } catch (err) {
         this.error = messageFromError(err, "Impossible de charger les transactions.");
       } finally {

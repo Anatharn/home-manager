@@ -14,6 +14,7 @@ import sds.home.homebutler.service.TransactionService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -46,6 +47,24 @@ public class TransactionController {
                 sansCategorie, commentaire, montantMin, montantMax);
         Page<Transaction> page = transactionService.findAll(filtre, pageable);
         return new PagedModel<>(page);
+    }
+
+    // Montant total de TOUTES les transactions correspondant aux filtres (mêmes paramètres que
+    // getAll), et pas seulement de la page affichée.
+    @GetMapping("/total")
+    public Map<String, BigDecimal> getTotal(
+            @RequestParam(required = false) Long compteId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin,
+            @RequestParam(required = false) String libelle,
+            @RequestParam(required = false) Long categorieId,
+            @RequestParam(required = false) Boolean sansCategorie,
+            @RequestParam(required = false) String commentaire,
+            @RequestParam(required = false) BigDecimal montantMin,
+            @RequestParam(required = false) BigDecimal montantMax) {
+        TransactionFiltre filtre = new TransactionFiltre(compteId, dateDebut, dateFin, libelle, categorieId,
+                sansCategorie, commentaire, montantMin, montantMax);
+        return Map.of("total", transactionService.sumMontant(filtre));
     }
 
     @GetMapping("/{id}")
